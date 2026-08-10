@@ -1,0 +1,191 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const formEndpoint = import.meta.env.PUBLIC_INQUIRY_FORM_ENDPOINT;
+const interests = [
+  ['Home Insurance', '住宅保险'],
+  ['Condo/Coop Insurance', '公寓／合作公寓保险'],
+  ['Renter Insurance', '租客保险'],
+  ['Commercial Building Insurance', '商业楼宇保险'],
+  ['Business Insurance', '商业保险'],
+  ['Workers Compensation', '工伤赔偿保险'],
+  ['Employee Benefit Insurance', '员工福利保险'],
+  ['Life Insurance', '人寿保险'],
+  ['Other Financial Service', '其他财务服务'],
+];
+---
+
+<Layout
+  title="Schedule a consultation | Tiger Agency"
+  description="Tell Tiger Agency what you want to protect and request a personal insurance consultation."
+  titleZh="预约咨询 | 老虎保险"
+  descriptionZh="告诉老虎保险您想守护什么，预约一对一保险咨询。"
+>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Tiger Agency home">
+      <span class="brand-logo"><img src="/tiger-agency-logo-original.png" alt="" /></span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a href="/#services"><span data-lang="en">Services</span><span data-lang="zh">服务项目</span></a>
+      <a href="/#approach"><span data-lang="en">Our approach</span><span data-lang="zh">服务方式</span></a>
+      <a href="/contact-us" aria-current="page"><span data-lang="en">Contact</span><span data-lang="zh">联系我们</span></a>
+    </nav>
+    <div class="header-actions">
+      <button class="language-toggle" type="button" data-language-toggle aria-label="Switch between English and Chinese">
+        <span>EN</span><i aria-hidden="true"></i><span>中文</span>
+      </button>
+      <a class="header-cta" href="tel:+15169189800"><span data-lang="en">Call us</span><span data-lang="zh">致电我们</span> <b aria-hidden="true">↗</b></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="contact-hero">
+      <div class="contact-hero-shade"></div>
+      <div class="contact-hero-content">
+        <p class="kicker"><span data-lang="en">A conversation is the best place to start</span><span data-lang="zh">从一次真诚沟通开始</span></p>
+        <h1><span data-lang="en">Schedule a<br /><em>consultation.</em></span><span data-lang="zh">预约您的<br /><em>专属咨询</em></span></h1>
+      </div>
+    </section>
+
+    <section class="inquiry-section">
+      <aside class="inquiry-intro" data-reveal>
+        <p class="section-label"><span data-lang="en">Tell us what matters</span><span data-lang="zh">告诉我们您的需求</span></p>
+        <h2><span data-lang="en">Let’s find the right coverage together.</span><span data-lang="zh">让我们一起找到<br />更合适的保障</span></h2>
+        <p><span data-lang="en">Share a few details and our team will follow up to understand your needs and discuss the next step.</span><span data-lang="zh">请留下基本信息，我们的团队会与您联系，进一步了解需求并讨论下一步。</span></p>
+        <div class="inquiry-contact-list">
+          <a href="tel:+15169189800"><small><span data-lang="en">Call</span><span data-lang="zh">电话</span></small><strong>516-918-9800</strong></a>
+          <a href="mailto:info@tigeragency.us"><small><span data-lang="en">Email</span><span data-lang="zh">邮箱</span></small><strong>info@tigeragency.us</strong></a>
+          <div><small><span data-lang="en">Address</span><span data-lang="zh">地址</span></small><strong>5 Bond Street, Suite 203<br />Great Neck, NY 11021</strong></div>
+        </div>
+      </aside>
+
+      <form
+        class="inquiry-form"
+        action={formEndpoint || undefined}
+        method="POST"
+        data-inquiry-form
+        data-configured={formEndpoint ? 'true' : 'false'}
+        data-reveal
+      >
+        <div class="form-heading">
+          <span>01</span>
+          <h2><span data-lang="en">Your details</span><span data-lang="zh">您的信息</span></h2>
+          <p><span data-lang="en">Fields marked * are required.</span><span data-lang="zh">标有 * 的项目为必填项。</span></p>
+        </div>
+
+        <div class="form-row">
+          <label>
+            <span><span data-lang="en">First name *</span><span data-lang="zh">名字 *</span></span>
+            <input type="text" name="firstName" autocomplete="given-name" required />
+          </label>
+          <label>
+            <span><span data-lang="en">Last name *</span><span data-lang="zh">姓氏 *</span></span>
+            <input type="text" name="lastName" autocomplete="family-name" required />
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            <span><span data-lang="en">Email address *</span><span data-lang="zh">电子邮箱 *</span></span>
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label>
+            <span><span data-lang="en">Phone number</span><span data-lang="zh">电话号码</span></span>
+            <input type="tel" name="phone" autocomplete="tel" />
+          </label>
+        </div>
+
+        <fieldset class="interest-fieldset">
+          <legend><span data-lang="en">I’m interested in help with *</span><span data-lang="zh">我希望了解 *</span></legend>
+          <div class="interest-grid">
+            {interests.map(([english, chinese]) => (
+              <label>
+                <input type="checkbox" name="interests" value={english} data-interest />
+                <span class="custom-checkbox" aria-hidden="true"></span>
+                <span><span data-lang="en">{english}</span><span data-lang="zh">{chinese}</span></span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label class="message-field">
+          <span><span data-lang="en">Additional message</span><span data-lang="zh">补充信息</span></span>
+          <textarea name="message" rows="5"></textarea>
+        </label>
+
+        <label class="form-honeypot" aria-hidden="true">
+          Company
+          <input type="text" name="company" tabindex="-1" autocomplete="off" />
+        </label>
+
+        <div class="form-submit-row">
+          <p data-form-note>
+            {formEndpoint ? (
+              <>
+                <span data-lang="en">Your information is used only to respond to this inquiry.</span>
+                <span data-lang="zh">您的信息仅用于回复本次咨询。</span>
+              </>
+            ) : (
+              <>
+                <span data-lang="en">Submitting will open a pre-filled message in your email app.</span>
+                <span data-lang="zh">提交后将在您的邮件应用中打开一封已填写的邮件。</span>
+              </>
+            )}
+          </p>
+          <button class="button button-dark" type="submit">
+            <span data-lang="en">Send inquiry</span><span data-lang="zh">提交咨询</span><b>↗</b>
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand brand-footer" href="/" aria-label="Tiger Agency home">
+      <span class="brand-logo"><img src="/tiger-agency-logo-original.png" alt="" /></span>
+    </a>
+    <p><span data-lang="en">Independent guidance for the things you’ve worked hard to build.</span><span data-lang="zh">以独立专业的建议，守护您用心建立的一切。</span></p>
+    <div class="footer-links">
+      <a href="/#services"><span data-lang="en">Services</span><span data-lang="zh">服务</span></a><a href="/#approach"><span data-lang="en">Approach</span><span data-lang="zh">方式</span></a><a href="/contact-us"><span data-lang="en">Contact</span><span data-lang="zh">联系</span></a>
+    </div>
+    <small><span data-lang="en">© {new Date().getFullYear()} Tiger Agency. All rights reserved.</span><span data-lang="zh">© {new Date().getFullYear()} Tiger Agency。保留所有权利。</span></small>
+  </footer>
+
+  <script is:inline>
+    const inquiryForm = document.querySelector('[data-inquiry-form]');
+    const interestInputs = [...document.querySelectorAll('[data-interest]')];
+    const requestedService = new URLSearchParams(window.location.search).get('service');
+    const matchingInterest = interestInputs.find((input) => input.value.startsWith(requestedService || '__none__'));
+    if (matchingInterest) matchingInterest.checked = true;
+
+    inquiryForm?.addEventListener('submit', (event) => {
+      const firstInterest = interestInputs[0];
+      const hasInterest = interestInputs.some((input) => input.checked);
+      firstInterest?.setCustomValidity(hasInterest ? '' : (document.documentElement.lang === 'zh-CN' ? '请至少选择一项服务。' : 'Please select at least one service.'));
+      if (!hasInterest) {
+        event.preventDefault();
+        firstInterest?.reportValidity();
+        return;
+      }
+
+      if (inquiryForm.dataset.configured === 'true') return;
+      event.preventDefault();
+      const formData = new FormData(inquiryForm);
+      const name = `${formData.get('firstName')} ${formData.get('lastName')}`.trim();
+      const selected = formData.getAll('interests').join(', ');
+      const body = [
+        `Name: ${name}`,
+        `Email: ${formData.get('email')}`,
+        `Phone: ${formData.get('phone') || 'Not provided'}`,
+        `Interested in: ${selected}`,
+        '',
+        String(formData.get('message') || ''),
+      ].join('\n');
+      window.location.href = `mailto:info@tigeragency.us?subject=${encodeURIComponent(`Insurance inquiry from ${name}`)}&body=${encodeURIComponent(body)}`;
+    });
+
+    interestInputs.forEach((input) => input.addEventListener('change', () => {
+      if (interestInputs.some((item) => item.checked)) interestInputs[0]?.setCustomValidity('');
+    }));
+  </script>
+</Layout>

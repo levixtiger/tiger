@@ -1,0 +1,133 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  titleZh?: string;
+  descriptionZh?: string;
+}
+
+const { title, description, titleZh = title, descriptionZh = description } = Astro.props;
+const zendeskKey = import.meta.env.PUBLIC_ZENDESK_KEY;
+---
+
+<!doctype html>
+<html lang="en" data-title-en={title} data-title-zh={titleZh} data-description-en={description} data-description-zh={descriptionZh}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#1d211d" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Libre+Caslon+Display&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const savedLanguage = localStorage.getItem('tiger-language');
+        const preferredLanguage = savedLanguage || (navigator.language.toLowerCase().startsWith('zh') ? 'zh-CN' : 'en');
+        document.documentElement.lang = preferredLanguage;
+      } catch {}
+    </script>
+    {zendeskKey && (
+      <script
+        id="ze-snippet"
+        src={`https://static.zdassets.com/ekr/snippet.js?key=${zendeskKey}`}
+        is:inline
+      ></script>
+    )}
+  </head>
+  <body>
+    <slot />
+    <script is:inline>
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14 },
+      );
+
+      document.querySelectorAll('[data-reveal]').forEach((element) => {
+        revealObserver.observe(element);
+      });
+
+      const siteHeader = document.querySelector('.site-header');
+      let previousScrollY = window.scrollY;
+      let headerFramePending = false;
+      let scrollDirection = 0;
+      let directionTravel = 0;
+
+      const updateHeader = () => {
+        const currentScrollY = window.scrollY;
+        const movement = currentScrollY - previousScrollY;
+        const nextDirection = Math.sign(movement);
+
+        if (nextDirection && nextDirection !== scrollDirection) {
+          scrollDirection = nextDirection;
+          directionTravel = 0;
+        }
+        directionTravel += Math.abs(movement);
+        siteHeader?.classList.toggle('is-scrolled', currentScrollY > 24);
+
+        if (currentScrollY < 90) {
+          siteHeader?.classList.remove('is-hidden');
+          directionTravel = 0;
+        } else if (scrollDirection < 0 && directionTravel > 14) {
+          siteHeader?.classList.remove('is-hidden');
+        } else if (currentScrollY > 140 && scrollDirection > 0 && directionTravel > 22) {
+          siteHeader?.classList.add('is-hidden');
+        }
+
+        previousScrollY = currentScrollY;
+        headerFramePending = false;
+      };
+
+      window.addEventListener('scroll', () => {
+        if (!headerFramePending) {
+          window.requestAnimationFrame(updateHeader);
+          headerFramePending = true;
+        }
+      }, { passive: true });
+      updateHeader();
+
+      document.querySelector('[data-support-launcher]')?.addEventListener('click', () => {
+        if (typeof window.zE === 'function') {
+          window.zE('messenger', 'open');
+        } else {
+          window.location.href = 'mailto:info@tigeragency.us?subject=Insurance support request';
+        }
+      });
+
+      const languageToggle = document.querySelector('[data-language-toggle]');
+      const setLanguage = (language) => {
+        const isChinese = language === 'zh-CN';
+        document.documentElement.lang = isChinese ? 'zh-CN' : 'en';
+        document.title = isChinese ? document.documentElement.dataset.titleZh : document.documentElement.dataset.titleEn;
+        document.querySelector('meta[name="description"]')?.setAttribute(
+          'content',
+          isChinese ? document.documentElement.dataset.descriptionZh : document.documentElement.dataset.descriptionEn,
+        );
+        languageToggle?.setAttribute('aria-pressed', String(isChinese));
+        try { localStorage.setItem('tiger-language', isChinese ? 'zh-CN' : 'en'); } catch {}
+        if (typeof window.zE === 'function') {
+          window.zE('messenger:set', 'locale', isChinese ? 'zh-cn' : 'en-US');
+        }
+      };
+
+      setLanguage(document.documentElement.lang);
+      languageToggle?.addEventListener('click', () => {
+        setLanguage(document.documentElement.lang === 'zh-CN' ? 'en' : 'zh-CN');
+      });
+    </script>
+  </body>
+</html>
