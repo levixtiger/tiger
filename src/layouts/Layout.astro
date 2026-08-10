@@ -117,6 +117,9 @@ const zendeskKey = import.meta.env.PUBLIC_ZENDESK_KEY;
           'content',
           isChinese ? document.documentElement.dataset.descriptionZh : document.documentElement.dataset.descriptionEn,
         );
+        document.querySelectorAll('[data-placeholder-en]').forEach((field) => {
+          field.setAttribute('placeholder', isChinese ? field.dataset.placeholderZh : field.dataset.placeholderEn);
+        });
         languageToggle?.setAttribute('aria-pressed', String(isChinese));
         try { localStorage.setItem('tiger-language', isChinese ? 'zh-CN' : 'en'); } catch {}
         if (typeof window.zE === 'function') {
